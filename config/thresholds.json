@@ -1,0 +1,16 @@
+{
+  "endpoints": {
+    "api": {
+      "url": "https://api.example.com/health",
+      "maxLatencyMs": 500
+    },
+    "web": {
+      "url": "https://www.example.com/",
+      "maxLatencyMs": 800
+    },
+    "webhooks": {
+      "url": "https://hooks.example.com/health",
+      "maxLatencyMs": 300
+    }
+  }
+}
