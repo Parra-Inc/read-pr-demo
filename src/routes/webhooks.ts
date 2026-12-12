@@ -17,12 +17,20 @@ export const webhooks = new Hono();
 
 webhooks.post("/storefront", async (c) => {
   const raw = await c.req.text();
-  const secret = process.env.STOREFRONT_WEBHOOK_SECRET ?? "";
+  const secret = process.env.STOREFRONT_WEBHOOK_SECRET;
+  if (!secret) return c.json({ error: "webhook secret not configured" }, 500);
   if (!verifySignature(raw, c.req.header("x-storefront-signature"), secret)) {
     return c.json({ error: "invalid signature" }, 401);
   }
 
-  const parsed = OrderEvent.safeParse(JSON.parse(raw));
+  let body: unknown;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return c.json({ error: "invalid json" }, 400);
+  }
+
+  const parsed = OrderEvent.safeParse(body);
   if (!parsed.success) return c.json({ error: "invalid payload" }, 400);
 
   await enqueue(parsed.data);
